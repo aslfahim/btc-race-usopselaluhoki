@@ -39,7 +39,7 @@ const SYM = 'CBBTC';
 // ---- strategy parameters (tuned on the dev window in an offline simulator
 // that reproduces the harness fill model: next-bar open, 4 bps fee, 2 bps
 // slippage, constant-product impact against the bar's open depth) ----
-const CORE_FRAC_BPS = 9200n; // 92% of equity in the slow-momentum core
+const CORE_FRAC_BPS = 9500n; // 92% of equity in the slow-momentum core
 const SLEEVE_MICRO = 100_000_000n; // $100 — the minimum buy notional
 const DIP_FAST_W = 5; // bars for the dip sleeve's fast return
 const DIP_THR_CBPS = 600n; // buy the dip when the 5-bar return < -6.00 bps
