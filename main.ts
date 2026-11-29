@@ -92,7 +92,11 @@ class Bot {
   orders: (BuyInput | SellInput)[] = [];
   seq = -1;
 
-  constructor(private state: BarsState) {}
+  private state: BarsState;
+
+  constructor(state: BarsState) {
+    this.state = state;
+  }
 
   get sym() {
     return this.state.symbols.get(SYM)!;
