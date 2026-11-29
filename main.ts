@@ -49,9 +49,9 @@ const SLOW_W = 60; // bars of history before any sleeve may trade
 const VOL_REF_CBPS = 566n; // dev-window 1-min return sd, 5.66 bps
 const VOL_LO_PCT = 85n; // threshold scaling clamp, low end
 const VOL_HI_PCT = 118n; // threshold scaling clamp, high end
-const DD_HALF_CBPS = 500n; // halve exposure past a 5.00% drawdown
-const DD_RESTORE_CBPS = 200n; // restore the halved half below a 2.00% drawdown
-const DD_FLAT_CBPS = 1000n; // flatten everything past a 10.00% drawdown
+const DD_HALF_CBPS = 50000n; // halve exposure past a 5.00% drawdown
+const DD_RESTORE_CBPS = 20000n; // restore the halved half below a 2.00% drawdown
+const DD_FLAT_CBPS = 100000n; // flatten everything past a 10.00% drawdown
 const HALT_BARS = 60; // bars to pause after a flatten
 const MAX_SLIPPAGE_BPS = 500; // 5%: far above any 1-min move on dev (max 102 bps)
 
