@@ -7,7 +7,7 @@
 //     durable edge on this data is drift capture plus rare mean-reversion
 //     swings after sharp 5-10 bar moves (a >20 bps 5-bar drop is followed by
 //     ~+7 bps over the next 5 bars; a >40 bps 5-bar rise by ~-13 bps over 15).
-//   * So the bot holds a persistent slow-momentum core — 92% of equity long
+//   * So the bot holds a persistent slow-momentum core — 95% of equity long
 //     from the first tradeable bar, riding the slow (60-bar) drift — and
 //     trades ONE $100 sleeve around it with the fast momentum leg:
 //       - dip sleeve: buys $100 when the fast 5-bar return dips below a
@@ -39,7 +39,7 @@ const SYM = 'CBBTC';
 // ---- strategy parameters (tuned on the dev window in an offline simulator
 // that reproduces the harness fill model: next-bar open, 4 bps fee, 2 bps
 // slippage, constant-product impact against the bar's open depth) ----
-const CORE_FRAC_BPS = 9800n; // 92% of equity in the slow-momentum core
+const CORE_FRAC_BPS = 9500n; // 95% of equity in the slow-momentum core
 const SLEEVE_MICRO = 100_000_000n; // $100 — the minimum buy notional
 const DIP_FAST_W = 5; // bars for the dip sleeve's fast return
 const DIP_THR_CBPS = 600n; // buy the dip when the 5-bar return < -6.00 bps
@@ -190,7 +190,7 @@ class Bot {
       }
     }
 
-    // 5. Slow-momentum core: 92% of equity long from the first tradeable bar.
+    // 5. Slow-momentum core: 95% of equity long from the first tradeable bar.
     if (!this.coreBought) {
       const notional = (st.equity * CORE_FRAC_BPS) / 10_000n;
       const spend = notional < st.cash ? notional : st.cash;
