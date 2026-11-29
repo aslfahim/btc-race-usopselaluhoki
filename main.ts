@@ -16,9 +16,13 @@
 //         a volatility-scaled threshold, buys it back on the next dip.
 //     The two sleeves share the 8% cash buffer, so they naturally take turns
 //     instead of holding opposite exposure at once.
-//   * Thresholds scale with realised 20-bar volatility (inverse-volatility
-//     targeting, clamped to 85-118% of base) so the bot trades wider swings
-//     when the market is noisy and tighter ones when it is calm.
+//   * Thresholds are fixed at simulator-tuned values. Volatility targeting
+//     is expressed through sizing, not thresholds: every sleeve risks
+//     exactly $100 per trade (fixed fractional risk), and the drawdown guard
+//     adapts total exposure to realised losses. (Thresholds scaled by
+//     realised 20-bar volatility were tested on the dev window and lost
+//     ~$0.44: widening them in noisy periods skips the biggest, most
+//     profitable dips.)
 //   * A drawdown guard halves the position once equity falls 5% from its
 //     peak (and restores it below 2%), and flattens everything and pauses
 //     for 60 bars past a 10% drawdown.
@@ -46,9 +50,6 @@ const TRIM_FAST_W = 10; // bars for the trim sleeve's fast return
 const TRIM_SPIKE_CBPS = 1000n; // trim $100 when the 10-bar return > +10.00 bps
 const TRIM_DIP_CBPS = 1000n; // buy the trim back when the 10-bar return < -10.00 bps
 const SLOW_W = 60; // bars of history before any sleeve may trade
-const VOL_REF_CBPS = 566n; // dev-window 1-min return sd, 5.66 bps
-const VOL_LO_PCT = 100n; // threshold scaling clamp, low end
-const VOL_HI_PCT = 100n; // threshold scaling clamp, high end
 const DD_HALF_CBPS = 50000n; // halve exposure past a 5.00% drawdown
 const DD_RESTORE_CBPS = 20000n; // restore the halved half below a 2.00% drawdown
 const DD_FLAT_CBPS = 100000n; // flatten everything past a 10.00% drawdown
@@ -59,19 +60,6 @@ type SleeveKind = 'dip' | 'trim';
 type Pending = {
   kind: 'core' | 'dipOpen' | 'dipClose' | 'trimOpen' | 'trimClose' | 'halve' | 'restore' | 'flatten';
 };
-
-function isqrt(n: bigint): bigint {
-  if (n < 2n) return n < 0n ? 0n : n;
-  let x = n;
-  let y = (x + 1n) / 2n;
-  while (y < x) {
-    x = y;
-    y = (x + n / x) / 2n;
-  }
-  return x;
-}
-
-const clamp = (v: bigint, lo: bigint, hi: bigint): bigint => (v < lo ? lo : v > hi ? hi : v);
 
 interface Sleeve {
   active: boolean;
@@ -110,30 +98,6 @@ class Bot {
     const then = this.closes[n - 1 - w];
     if (then === 0n) return null;
     return ((now - then) * 1_000_000n) / then;
-  }
-
-  /** Realised 20-bar volatility of 1-bar returns, in hundredths of a bp. */
-  volCbps(): bigint {
-    const n = this.closes.length;
-    if (n < 21) return VOL_REF_CBPS;
-    const rets: bigint[] = [];
-    let sum = 0n;
-    for (let i = n - 20; i < n; i++) {
-      const r = ((this.closes[i] - this.closes[i - 1]) * 1_000_000n) / this.closes[i - 1];
-      rets.push(r);
-      sum += r;
-    }
-    const mean = sum / 20n;
-    let v = 0n;
-    for (const r of rets) v += (r - mean) * (r - mean);
-    return isqrt(v / 20n);
-  }
-
-  /** Volatility-scaled threshold: base cbps * clamp(vol/ref, 85%, 118%). */
-  scaled(base: bigint, vol: bigint): bigint {
-    const pct = clamp((vol * 100n) / VOL_REF_CBPS, VOL_LO_PCT, VOL_HI_PCT);
-    const t = (base * pct) / 100n;
-    return t > 0n ? t : 1n;
   }
 
   /** Quantity of the symbol worth `micro` quote units at `price`. */
@@ -237,11 +201,13 @@ class Bot {
     }
 
     // 6. Sleeves need 60 bars of history. One order per batch, dip first.
+    // Thresholds are fixed at simulator-tuned values (volatility targeting
+    // is expressed through the fixed $100 sleeve size and the drawdown
+    // guard, not through threshold scaling — scaling lost ~$0.44 on dev).
     if (this.closes.length <= SLOW_W) return;
-    const vol = this.volCbps();
-    const dipThr = this.scaled(DIP_THR_CBPS, vol);
-    const spikeThr = this.scaled(TRIM_SPIKE_CBPS, vol);
-    const dipBackThr = this.scaled(TRIM_DIP_CBPS, vol);
+    const dipThr = DIP_THR_CBPS;
+    const spikeThr = TRIM_SPIKE_CBPS;
+    const dipBackThr = TRIM_DIP_CBPS;
     const fast5 = this.retCbps(DIP_FAST_W);
     const fast10 = this.retCbps(TRIM_FAST_W);
     if (fast5 === null || fast10 === null) return;

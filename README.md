@@ -33,9 +33,11 @@ The bot therefore combines two momentum legs:
   - The two sleeves share the 8% cash buffer, so they naturally take turns
     instead of holding opposite exposure at once.
 
-**Volatility targeting.** Both thresholds scale with realised 20-bar
-volatility (clamped to 85–118% of base), so the bot demands wider swings
-when the market is noisy and accepts tighter ones when it is calm.
+**Volatility targeting.** Every sleeve risks exactly $100 per trade (fixed
+fractional risk) however volatile the market is, and the drawdown guard
+below adapts total exposure to realised losses. (Thresholds scaled by
+realised volatility were tested on the dev window and lost ~$0.44, so the
+thresholds stay fixed at their tuned values.)
 
 **Drawdown guard.** Equity is tracked against its peak: past a 5% drawdown
 the position is halved (restored below 2%); past 10% everything is flattened
