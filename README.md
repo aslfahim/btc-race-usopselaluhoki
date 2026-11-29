@@ -21,7 +21,7 @@ sharp short moves (a >20 bps 5-bar drop is followed by ~+7 bps over the next
 
 The bot therefore combines two momentum legs:
 
-- **Slow leg — the core.** 92% of equity goes long from the first tradeable
+- **Slow leg — the core.** 95% of equity goes long from the first tradeable
   bar and stays long, riding the slow (60-bar) drift. This is what pays for
   the sleeve's trading costs.
 - **Fast leg — one $100 sleeve around the core**, driven by fast momentum:
@@ -30,7 +30,7 @@ The bot therefore combines two momentum legs:
     (−25 bps), or after 30 bars.
   - *Trim sleeve:* sells $100 when the fast 10-bar return spikes above a
     volatility-scaled threshold; buys it back on the next 10-bar dip.
-  - The two sleeves share the 8% cash buffer, so they naturally take turns
+  - The two sleeves share the 5% cash buffer, so they naturally take turns
     instead of holding opposite exposure at once.
 
 **Volatility targeting.** Every sleeve risks exactly $100 per trade (fixed
