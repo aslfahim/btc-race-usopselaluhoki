@@ -260,7 +260,7 @@ class Bot {
     }
 
     if (this.trim.active) {
-      if (fast10 < -dipBackThr) {
+      if (fast10 < -dipBackThr && st.cash >= SLEEVE_MICRO) {
         this.sendBuy(SLEEVE_MICRO, 'trimClose');
         return;
       }
